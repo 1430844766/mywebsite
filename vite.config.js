@@ -13,6 +13,7 @@ import IconsResolver from 'unplugin-icons/resolver'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/aaawjypersonlwebsite/',
   plugins: [
     vue(),
     vueDevTools(),
