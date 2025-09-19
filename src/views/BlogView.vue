@@ -9,6 +9,13 @@ const blogPosts = ref([
     category: 'Vue'
   },
   {
+    date: '09-19',
+    year: '2025',
+    title: '深入解析浏览器事件循环：从进程模型到同步异步与任务队列',
+    link: 'https://blog.csdn.net/Demon_chen_/article/details/151842326?spm=1001.2014.3001.5502',
+    category: 'JavaScript'
+  },
+  {
     date: '09-13',
     year: '2025',
     title: 'Vue的通用组件通信工具——Vuex和Pinia入门指南',
@@ -254,386 +261,379 @@ const postsByYear = computed(() => {
 </template>
 
 <style scoped>
-  /* 全局样式变量 */
-  :root {
-    --primary-color: #409eff;
-    --primary-hover: #66b1ff;
-    --bg-color: #f5f7fa;
-    --card-bg: #ffffff;
-    --text-color: #303133;
-    --text-secondary: #606266;
-    --border-color: #e4e7ed;
-    --success-color: #67c23a;
-    --warning-color: #e6a23c;
-    --danger-color: #f56c6c;
+/* 全局样式变量 */
+
+
+.blog-container {
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  padding-top: 80px;
+  /* 为固定导航栏留出空间 */
+  padding-bottom: 3rem;
+  background-image: radial-gradient(circle at 25% 25%,
+      rgba(64, 158, 255, 0.05) 0%,
+      transparent 50%),
+    radial-gradient(circle at 75% 75%,
+      rgba(103, 194, 58, 0.05) 0%,
+      transparent 50%);
+  background-attachment: fixed;
+}
+
+.blog-content {
+  padding: 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* 页面标题样式 */
+.header-section {
+  text-align: center;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.page-title {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  color: var(--primary-color);
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.title-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease forwards;
+}
+
+/* 为每个文字添加不同的动画延迟 */
+.title-word:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.title-word:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.title-word:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.title-word:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin: 0;
+  opacity: 0;
+  animation: fadeInUp 0.6s ease 0.5s forwards;
+}
+
+/* 分类过滤器样式 */
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  justify-content: center;
+  opacity: 0;
+  animation: fadeInUp 0.6s ease 0.7s forwards;
+}
+
+.category-tag {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.8rem;
+}
+
+.category-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 博客归档卡片 */
+.blog-archive-card {
+  background-color: var(--card-bg);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--border-color);
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeInUp 0.8s ease 0.9s forwards;
+  transition: all 0.3s ease;
+}
+
+.blog-archive-card:hover {
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* 年份标题区域 - 更语义化的样式 */
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.year-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+  display: inline-block;
+}
+
+/* 博客总数徽章 - 更语义化的样式 */
+.post-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  background-color: #f0f5ff;
+  color: var(--primary-color);
+  border: 1px solid rgba(64, 158, 255, 0.2);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.divider {
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary-color), transparent);
+  margin: 1rem auto;
+  border-radius: 1px;
+}
+
+/* 新增：年份分组样式 */
+.year-section {
+  margin-top: 2rem;
+}
+
+.year-section:first-child {
+  margin-top: 0;
+}
+
+.year-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.year-section-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+}
+
+.year-section-count {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  background-color: #f4f4f5;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+}
+
+.year-section-divider {
+  height: 1px;
+  background-color: var(--border-color);
+  margin-bottom: 1rem;
+}
+
+.year-timeline {
+  padding-left: 1.5rem;
+}
+
+/* 博客条目样式 */
+.timeline-item {
+  transition: all 0.3s ease;
+}
+
+.post-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  position: relative;
+}
+
+.post-title {
+  color: var(--text-color);
+  font-size: 1.1rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-block;
+  font-weight: 500;
+  position: relative;
+  padding: 0.3rem 0;
+}
+
+.post-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: var(--primary-color);
+  transition: width 0.3s ease;
+}
+
+.post-title:hover {
+  color: var(--primary-color);
+  transform: translateX(5px);
+}
+
+.post-title:hover::after {
+  width: 100%;
+}
+
+.category-label {
+  margin-left: auto;
+  opacity: 0.8;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+}
+
+.post-wrapper:hover .category-label {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* 空状态样式 */
+:deep(.el-empty) {
+  margin: 3rem 0;
+}
+
+/* 页脚装饰 */
+.footer-decoration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 3rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.5s forwards;
+}
+
+.decoration-line {
+  height: 1px;
+  width: 40px;
+  background-color: var(--border-color);
+}
+
+.decoration-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  margin: 0 8px;
+}
+
+/* 动画定义 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
 
-  .blog-container {
-    min-height: 100vh;
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    padding-top: 80px; /* 为固定导航栏留出空间 */
-    padding-bottom: 3rem;
-    background-image: radial-gradient(
-        circle at 25% 25%,
-        rgba(64, 158, 255, 0.05) 0%,
-        transparent 50%
-      ),
-      radial-gradient(
-        circle at 75% 75%,
-        rgba(103, 194, 58, 0.05) 0%,
-        transparent 50%
-      );
-    background-attachment: fixed;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
   }
 
+  to {
+    opacity: 1;
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
   .blog-content {
-    padding: 2rem;
-    max-width: 1000px;
-    margin: 0 auto;
-  }
-
-  /* 页面标题样式 */
-  .header-section {
-    text-align: center;
-    margin-bottom: 2rem;
-    position: relative;
+    padding: 1rem;
   }
 
   .page-title {
-    font-size: 3rem;
-    margin-bottom: 0.5rem;
-    color: var(--primary-color);
-    text-align: center;
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-size: 2.5rem;
   }
 
-  .title-word {
-    display: inline-block;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: fadeInUp 0.6s ease forwards;
-  }
-
-  /* 为每个文字添加不同的动画延迟 */
-  .title-word:nth-child(1) {
-    animation-delay: 0.1s;
-  }
-  .title-word:nth-child(2) {
-    animation-delay: 0.2s;
-  }
-  .title-word:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-  .title-word:nth-child(4) {
-    animation-delay: 0.4s;
-  }
-
-  .subtitle {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-    margin: 0;
-    opacity: 0;
-    animation: fadeInUp 0.6s ease 0.5s forwards;
-  }
-
-  /* 分类过滤器样式 */
-  .category-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-    justify-content: center;
-    opacity: 0;
-    animation: fadeInUp 0.6s ease 0.7s forwards;
-  }
-
-  .category-tag {
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 0.9rem;
-    padding: 0.3rem 0.8rem;
-  }
-
-  .category-tag:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  /* 博客归档卡片 */
   .blog-archive-card {
-    background-color: var(--card-bg);
-    border-radius: 16px;
-    padding: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    border: 1px solid var(--border-color);
-    opacity: 0;
-    transform: translateY(30px);
-    animation: fadeInUp 0.8s ease 0.9s forwards;
-    transition: all 0.3s ease;
-  }
-
-  .blog-archive-card:hover {
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
-    transform: translateY(-2px);
-  }
-
-  /* 年份标题区域 - 更语义化的样式 */
-  .header-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    padding: 1.5rem;
   }
 
   .year-title {
-    font-size: 1.8rem;
-    font-weight: 600;
-    color: var(--text-color);
-    margin: 0;
-    display: inline-block;
-  }
-
-  /* 博客总数徽章 - 更语义化的样式 */
-  .post-count-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 20px;
-    font-size: 0.95rem;
-    font-weight: 500;
-    background-color: #f0f5ff;
-    color: var(--primary-color);
-    border: 1px solid rgba(64, 158, 255, 0.2);
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .divider {
-    height: 2px;
-    background: linear-gradient(90deg, var(--primary-color), transparent);
-    margin: 1rem auto;
-    border-radius: 1px;
-  }
-  /* 新增：年份分组样式 */
-  .year-section {
-    margin-top: 2rem;
-  }
-
-  .year-section:first-child {
-    margin-top: 0;
-  }
-
-  .year-section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.5rem;
-  }
-
-  .year-section-title {
-    font-size: 1.4rem;
-    font-weight: 600;
-    color: var(--text-color);
-    margin: 0;
-  }
-
-  .year-section-count {
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    background-color: #f4f4f5;
-    padding: 0.2rem 0.6rem;
-    border-radius: 12px;
-  }
-
-  .year-section-divider {
-    height: 1px;
-    background-color: var(--border-color);
-    margin-bottom: 1rem;
-  }
-
-  .year-timeline {
-    padding-left: 1.5rem;
-  }
-
-  /* 博客条目样式 */
-  .timeline-item {
-    transition: all 0.3s ease;
-  }
-
-  .post-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    position: relative;
+    font-size: 1.5rem;
   }
 
   .post-title {
-    color: var(--text-color);
-    font-size: 1.1rem;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    display: inline-block;
-    font-weight: 500;
-    position: relative;
-    padding: 0.3rem 0;
+    font-size: 1rem;
   }
 
-  .post-title::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background-color: var(--primary-color);
-    transition: width 0.3s ease;
+  .category-tag {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .blog-content {
+    padding: 0.8rem;
   }
 
-  .post-title:hover {
-    color: var(--primary-color);
-    transform: translateX(5px);
+  .page-title {
+    font-size: 2rem;
   }
 
-  .post-title:hover::after {
-    width: 100%;
+  .subtitle {
+    font-size: 0.95rem;
+  }
+
+  .blog-archive-card {
+    padding: 1.2rem;
+    border-radius: 12px;
+  }
+
+  :deep(.el-timeline-item__timestamp.is-top) {
+    font-size: 0.85rem;
+  }
+
+  .post-wrapper {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
   }
 
   .category-label {
-    margin-left: auto;
-    opacity: 0.8;
-    font-size: 0.8rem;
-    transition: all 0.3s ease;
+    margin-left: 0;
   }
 
-  .post-wrapper:hover .category-label {
-    opacity: 1;
-    transform: scale(1.05);
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 
-  /* 空状态样式 */
-  :deep(.el-empty) {
-    margin: 3rem 0;
-  }
-
-  /* 页脚装饰 */
-  .footer-decoration {
-    display: flex;
-    align-items: center;
+  .post-count-badge {
+    width: 100%;
     justify-content: center;
-    margin-top: 3rem;
-    opacity: 0;
-    animation: fadeIn 1s ease 1.5s forwards;
   }
-
-  .decoration-line {
-    height: 1px;
-    width: 40px;
-    background-color: var(--border-color);
-  }
-
-  .decoration-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--primary-color);
-    margin: 0 8px;
-  }
-
-  /* 动画定义 */
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  /* 响应式设计 */
-  @media (max-width: 768px) {
-    .blog-content {
-      padding: 1rem;
-    }
-
-    .page-title {
-      font-size: 2.5rem;
-    }
-
-    .blog-archive-card {
-      padding: 1.5rem;
-    }
-
-    .year-title {
-      font-size: 1.5rem;
-    }
-
-    .post-title {
-      font-size: 1rem;
-    }
-
-    .category-tag {
-      font-size: 0.8rem;
-      padding: 0.25rem 0.6rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .blog-content {
-      padding: 0.8rem;
-    }
-
-    .page-title {
-      font-size: 2rem;
-    }
-
-    .subtitle {
-      font-size: 0.95rem;
-    }
-
-    .blog-archive-card {
-      padding: 1.2rem;
-      border-radius: 12px;
-    }
-
-    :deep(.el-timeline-item__timestamp.is-top) {
-      font-size: 0.85rem;
-    }
-
-    .post-wrapper {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.4rem;
-    }
-
-    .category-label {
-      margin-left: 0;
-    }
-    .header-content {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
-
-    .post-count-badge {
-      width: 100%;
-      justify-content: center;
-    }
-  }
+}
 </style>

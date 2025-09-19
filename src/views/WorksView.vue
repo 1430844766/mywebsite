@@ -1,370 +1,405 @@
 <script setup>
+import { useWorkStore } from '@/stores/work'
+const workStore = useWorkStore()
 // 示例作品数据
-const works = [
-  {
-    id: 1,
-    title: '项目一',
-    description: '这是我的第一个项目，使用Vue3构建的响应式网站',
-    imageUrl: 'https://picsum.photos/id/1/600/400',
-    link: '#'
-  },
-  {
-    id: 2,
-    title: '项目二',
-    description: '一个使用Node.js和Express构建的后端服务',
-    imageUrl: 'https://picsum.photos/id/2/600/400',
-    link: '#'
-  },
-  {
-    id: 3,
-    title: '项目三',
-    description: '使用React Native开发的移动应用',
-    imageUrl: 'https://picsum.photos/id/3/600/400',
-    link: '#'
-  },
-  {
-    id: 4,
-    title: '项目四',
-    description: '数据可视化项目，展示复杂数据集',
-    imageUrl: 'https://picsum.photos/id/4/600/400',
-    link: '#'
-  }
-]
-// 滚动动画逻辑
-onMounted(() => {
-  // 立即检查元素是否在视口中
-  checkVisibility()
-  // 添加滚动事件监听
-  window.addEventListener('scroll', checkVisibility)
-})
+const works = workStore.works
 
-onUnmounted(() => {
-  // 移除滚动事件监听
-  window.removeEventListener('scroll', checkVisibility)
-})
 
-function checkVisibility() {
-  const elements = document.querySelectorAll('.animate-on-scroll')
-  elements.forEach(element => {
-    const rect = element.getBoundingClientRect()
-    const windowHeight = window.innerHeight || document.documentElement.clientHeight
-
-    // 当元素进入视口时添加visible类
-    if (rect.top <= windowHeight * 0.85) {
-      element.classList.add('visible')
-    }
-  })
-}
 </script>
 
 <template>
   <div class="works-container">
     <main class="works-content">
-      <h1 class="page-title gradient-text">我的作品</h1>
+      <!-- 标题区域 -->
+      <section class="hero-section">
+        <h1 class="page-title ">
+          <span
+            class="title-word "
+            v-for="(word, index) in '我的作品'.split('')"
+            :key="index"
+          >
+            {{ word }}
+          </span>
+        </h1>
+        <p class="page-subtitle">探索我的创意与技术实践</p>
+      </section>
+
+      <!-- 作品网格 -->
       <div class="works-grid">
         <div
           v-for="work in works"
           :key="work.id"
-          class="work-card animate-on-scroll"
+          class="work-card "
+          :style="{ animationDelay: `${work.id * 0.1}s` }"
         >
-          <div class="work-image-container">
-            <div class="work-image">
-              <img
-                :src="work.imageUrl"
-                :alt="work.title"
-                loading="lazy"
-              />
-            </div>
-            <div class="image-overlay">
-              <div class="overlay-content">
-                <span class="project-category">项目{{ work.id }}</span>
-              </div>
-            </div>
-          </div>
+
           <div class="work-info">
             <h3 class="work-title">{{ work.title }}</h3>
             <p class="work-description">{{ work.description }}</p>
-            <a
-              :href="work.link"
-              class="work-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              查看详情 <el-icon>
-                <ArrowRight />
-              </el-icon>
-            </a>
+            <div class="work-meta">
+
+              <router-link
+                :to="`/works/${work.id}`"
+                class="work-link"
+              >
+                查看详情
+                <el-icon><i-ep-ArrowRight /></el-icon>
+              </router-link>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- 空状态处理 -->
+      <div
+        v-if="works.length === 0"
+        class="empty-state"
+      >
+        <p>暂无作品展示</p>
+      </div>
+
       <!-- 页脚装饰 -->
-      <div class="footer-decoration">
+      <div class="footer-decoration ">
         <div class="decoration-line"></div>
         <div class="decoration-dot"></div>
         <div class="decoration-line"></div>
       </div>
     </main>
-
   </div>
 </template>
 
 <style scoped>
-  .works-container {
-    min-height: 100vh;
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    /* 为固定导航栏留出空间 */
-    padding-top: 80px;
-  }
+/* 全局容器样式 */
+.works-container {
+  min-height: 100vh;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  padding-top: 80px;
+  background-image: radial-gradient(circle at 10% 20%,
+      rgba(95, 168, 252, 0.03) 0%,
+      transparent 20%),
+    radial-gradient(circle at 80% 60%,
+      rgba(95, 168, 252, 0.03) 0%,
+      transparent 25%);
+  background-attachment: fixed;
+}
 
-  .works-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem;
-  }
+/* 内容区域 */
+.works-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
 
-  .page-title {
-    text-align: center;
-    font-size: 3rem;
-    margin-bottom: 4rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
+/* 标题区域 */
+.hero-section {
+  text-align: center;
+  margin-bottom: 3.5rem;
+  padding-bottom: 2rem;
+  position: relative;
+}
 
-  /* 渐变文字效果 */
-  .gradient-text {
-    background: linear-gradient(135deg, var(--primary-color), #67a8f2, #59a6ff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    background-size: 200% auto;
-    animation: gradient-shift 6s ease infinite;
-  }
+.hero-section::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 1100px;
+  height: 3px;
+  background: linear-gradient(90deg,
+      transparent,
+      var(--primary-color),
+      transparent);
+  border-radius: 3px;
+  opacity: 0;
+  animation: fadeInExpand 1s ease 0.5s forwards;
+  box-shadow: 0 0 10px rgba(95, 168, 252, 0.3);
+}
 
-  @keyframes gradient-shift {
-    0% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: 0% 50%;
-    }
-  }
+.page-title {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  text-align: center;
+}
 
-  .works-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-    gap: 3rem;
-    margin-bottom: 4rem;
-  }
+/* 逐字动画 */
+.title-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease forwards;
+  background: linear-gradient(135deg, var(--primary-color), #67a8f2, #59a6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-size: 200% auto;
+}
 
-  .work-card {
-    background-color: var(--card-bg);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    transition: all 0.4s ease;
-    position: relative;
-    border: 1px solid rgba(95, 168, 252, 0.1);
-  }
+/* 为每个文字添加不同的动画延迟 */
+.title-word:nth-child(1) {
+  animation-delay: 0.1s;
+}
 
-  .work-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 15px 35px rgba(95, 168, 252, 0.15);
-  }
+.title-word:nth-child(2) {
+  animation-delay: 0.2s;
+}
 
-  .work-image-container {
-    position: relative;
-    width: 100%;
-    height: 220px;
-    overflow: hidden;
-  }
+.title-word:nth-child(3) {
+  animation-delay: 0.3s;
+}
 
-  .work-image {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    border-bottom: 2px solid var(--primary-color);
-  }
+.title-word:nth-child(4) {
+  animation-delay: 0.4s;
+}
 
-  .work-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
+.page-subtitle {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto;
+  opacity: 0;
+  animation: fadeInUp 0.6s ease 0.5s forwards;
+}
 
-  .work-card:hover .work-image img {
-    transform: scale(1.1);
-  }
+/* 作品网格 - 修复错行问题 */
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-auto-rows: 1fr;
+  /* 确保每行卡片高度一致 */
+  gap: 2.5rem;
+  margin-bottom: 4rem;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.9s forwards;
+}
 
-  /* 图片叠加层效果 */
-  .image-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+/* 作品卡片 */
+.work-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+}
+
+.work-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(95, 168, 252, 0.08);
+  border-color: rgba(95, 168, 252, 0.3);
+}
+
+/* 作品信息 */
+.work-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+}
+
+.work-title {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #59a6ff;
+  font-weight: 600;
+  transition: color 0.3s ease;
+  line-height: 1.3;
+}
+
+/* 修复描述过长导致的错行问题 */
+.work-description {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  font-size: 1rem;
+  flex: 1;
+}
+
+/* 作品元数据 */
+.work-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+/* 查看详情链接 */
+.work-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  background: rgba(95, 168, 252, 0.204);
+  padding: 0.6rem 1.2rem;
+  border-radius: 25px;
+  border: 1px solid transparent;
+  font-size: 0.95rem;
+}
+
+.work-link:hover {
+  background: var(--primary-color);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(95, 168, 252, 0.3);
+}
+
+.work-link:hover el-icon {
+  transform: translateX(4px);
+}
+
+.work-link el-icon {
+  transition: transform 0.3s ease;
+  font-size: 0.9rem;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 5rem 2rem;
+  color: var(--text-secondary);
+}
+
+/* 页脚装饰样式 */
+.footer-decoration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4rem;
+  padding-bottom: 3rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 1s forwards;
+}
+
+.decoration-line {
+  height: 1px;
+  width: 40px;
+  background-color: var(--border-color);
+}
+
+.decoration-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  margin: 0 8px;
+}
+
+/* 淡入动画 */
+@keyframes fadeIn {
+  from {
     opacity: 0;
-    transition: opacity 0.4s ease;
-    display: flex;
-    align-items: flex-end;
-    padding: 1.5rem;
   }
 
-  .work-card:hover .image-overlay {
+  to {
     opacity: 1;
   }
+}
 
-  .overlay-content .project-category {
-    color: white;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    background: rgba(95, 168, 252, 0.8);
-    padding: 0.4rem 0.8rem;
-    border-radius: 20px;
-  }
-
-  .work-info {
-    padding: 2rem;
-  }
-
-  .work-title {
-    font-size: 1.6rem;
-    margin-bottom: 0.8rem;
-    color: var(--text-color);
-    font-weight: 600;
-    transition: color 0.3s ease;
-  }
-
-  .work-card:hover .work-title {
-    color: var(--primary-color);
-  }
-
-  .work-description {
-    margin-bottom: 1.5rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    font-size: 1rem;
-  }
-
-  .work-link {
-    display: inline-flex;
-    align-items: center;
-    color: var(--primary-color);
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    background: rgba(95, 168, 252, 0.05);
-    padding: 0.6rem 1.2rem;
-    border-radius: 25px;
-    border: 1px solid transparent;
-  }
-
-  .work-link:hover {
-    background: var(--primary-color);
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(95, 168, 252, 0.3);
-  }
-
-  .work-link el-icon {
-    margin-left: 0.5rem;
-    transition: transform 0.3s ease;
-  }
-
-  .work-link:hover el-icon {
-    transform: translateX(4px);
-  }
-
-  /* 滚动动画效果 */
-  .animate-on-scroll {
+/* 淡入上移动画 */
+@keyframes fadeInUp {
+  from {
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
+    transform: translateY(20px);
   }
 
-  .animate-on-scroll.visible {
+  to {
     opacity: 1;
     transform: translateY(0);
   }
+}
 
-  /* 响应式设计 */
-  @media (max-width: 768px) {
-    .works-grid {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .page-title {
-      font-size: 2.2rem;
-      margin-bottom: 2.5rem;
-    }
-
-    .work-image-container {
-      height: 200px;
-    }
-
-    .work-info {
-      padding: 1.5rem;
-    }
-
-    .work-title {
-      font-size: 1.4rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .works-content {
-      padding: 0.8rem;
-    }
-
-    .page-title {
-      font-size: 2rem;
-    }
-
-    .work-link {
-      padding: 0.5rem 1rem;
-      font-size: 0.9rem;
-    }
-  }
-  /* 页脚装饰样式 */
-  .footer-decoration {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 3rem;
-    padding-bottom: 3rem;
+/* 淡入展开动画 - 新添加 */
+@keyframes fadeInExpand {
+  0% {
     opacity: 0;
-    animation: fadeIn 1s ease 1s forwards;
+    width: 0;
   }
 
-  .decoration-line {
-    height: 1px;
-    width: 40px;
-    background-color: var(--border-color);
+  50% {
+    opacity: 0.8;
   }
 
-  .decoration-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--primary-color);
-    margin: 0 8px;
+  100% {
+    opacity: 1;
+    width: 100%;
+    max-width: 1100px;
+  }
+}
+
+/* 响应式设计优化 */
+@media (max-width: 992px) {
+  .works-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .works-content {
+    padding: 1.5rem;
   }
 
-  /* 淡入动画 */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .page-title {
+    font-size: 2.2rem;
   }
+
+  .page-subtitle {
+    font-size: 1.1rem;
+  }
+
+  .works-grid {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+
+  .work-card {
+    padding: 1.5rem;
+  }
+
+  .project-badge {
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .works-content {
+    padding: 1rem;
+  }
+
+  .hero-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+  }
+
+  .filter-chip {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .work-title {
+    font-size: 1.3rem;
+  }
+
+  .work-description {
+    font-size: 0.95rem;
+  }
+
+  .work-link {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+}
 </style>

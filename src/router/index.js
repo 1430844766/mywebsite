@@ -19,6 +19,11 @@ const router = createRouter({
           component: () => import('@/views/WorksView.vue')
         },
         {
+          path: 'works/:id', // 作品详情三级路由
+          name: 'work-detail',
+          component: () => import('@/views/WorkDetailView.vue'),
+        },
+        {
           path: 'blog',
           name: 'blog',
           component: () => import('@/views/BlogView.vue')

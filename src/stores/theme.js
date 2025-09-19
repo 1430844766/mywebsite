@@ -10,20 +10,26 @@ const getInitialTheme = () => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-export const useThemeStore = defineStore('theme', {
-  state: () => ({
-    isDark: getInitialTheme()
-  }),
+export const useThemeStore = defineStore('theme', () => {
+  // 使用ref定义状态
+  const isDark = ref(getInitialTheme())
 
-  actions: {
-    toggleTheme() {
-      this.isDark = !this.isDark
-      localStorage.setItem('theme', this.isDark ? 'dark' : 'light')
-      this.applyTheme()
-    },
+  // 应用主题的函数
+  const applyTheme = () => {
+    document.documentElement.classList.toggle('dark', isDark.value)
+  }
 
-    applyTheme() {
-      document.documentElement.classList.toggle('dark', this.isDark)
-    }
+  // 切换主题的函数
+  const toggleTheme = () => {
+    isDark.value = !isDark.value
+    localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+    applyTheme()
+  }
+
+  // 导出状态和方法
+  return {
+    isDark,
+    toggleTheme,
+    applyTheme
   }
 })
